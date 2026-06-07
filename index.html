@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Call Management System</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            margin: 0; 
+            background: #f8fafc; 
+            color: #334155; 
+        }
+        .navbar { 
+            background: #0f172a; 
+            color: white; 
+            padding: 15px 20px; 
+            font-size: 16px; 
+            font-weight: 600; 
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+        }
+        .container { 
+            padding: 15px; 
+            max-width: 1100px; 
+            margin: 0 auto; 
+        }
+        .main-layout { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 20px; 
+        }
+        .card { 
+            background: #ffffff; 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05); 
+            border: 1px solid #e2e8f0; 
+        }
+        .card h2 { 
+            margin-top: 0; 
+            font-size: 15px; 
+            color: #1e293b; 
+            border-bottom: 1px solid #f1f5f9; 
+            padding-bottom: 8px; 
+            margin-bottom: 15px; 
+        }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 12.5px; color: #1e293b; }
+        .form-control { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #cbd5e1; 
+            border-radius: 5px; 
+            box-sizing: border-box; 
+            font-size: 13.5px; 
+        }
+        .form-control:focus { border-color: #2563eb; outline: none; }
+        .btn-submit { 
+            background: #2563eb; 
+            color: white; 
+            border: none; 
+            padding: 12px; 
+            border-radius: 5px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 13.5px; 
+            width: 100%; 
+            margin-top: 5px; 
+        }
+        .btn-submit:hover { background: #1d4ed8; }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; background: white; min-width: 500px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 13px; }
+        th { background: #f8fafc; font-weight: 600; color: #64748b; }
+        .status-badge { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; display: inline-block; text-transform: capitalize; }
+        
+        /* പുതുക്കിയ കളർ സ്റ്റൈലുകൾ */
+        .status-waiting { background: #e2e8f0; color: #475569; }   /* Call Waiting - Gray */
+        .status-pending { background: #fee2e2; color: #dc2626; }   /* Pending - Red */
+        .status-progress { background: #dbeafe; color: #2563eb; }  /* In Progress - Blue */
+        .status-resolved { background: #dcfce7; color: #15803d; }  /* Resolved - Green */
+
+        @media (min-width: 768px) {
+            .container { padding: 25px; }
+            .main-layout { flex-direction: row; align-items: flex-start; }
+            .form-container { flex: 1; max-width: 340px; }
+            .table-container { flex: 2; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">Call Management System</div>
+
+    <div class="container">
+        <div class="main-layout">
+            
+            <div class="form-container card">
+                <h2>Register New Complaint</h2>
+                <form id="complaintForm">
+                    <div class="form-group">
+                        <label>Corporate Client</label>
+                        <select class="form-control" id="client" onchange="updateBranches()" required>
+                            <option value="">Select Corporate Client</option>
+                            <option value="State Bank of India">State Bank of India</option>
+                            <option value="Central Bank of india">Central Bank of india</option>
+                            <option value="ESIC">ESIC</option>
+                            <option value="Popular Hyudai">Popular Hyudai</option>
+                            <option value="Popular Maruti">Popular Maruti</option>
+                            <option value="Kairali Ford">Kairali Ford</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Branch Name</label>
+                        <select class="form-control" id="branch" required>
+                            <option value="">First Select Client</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Your Name</label>
+                        <input type="text" class="form-control" id="userName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" class="form-control" id="userNumber" placeholder="Enter contact number" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Complaint Description</label>
+                        <textarea class="form-control" id="complaint" rows="3" placeholder="Describe the issue..." required></textarea>
+                    </div>
+                    <button type="button" class="btn-submit" onclick="submitForm()">Submit </button>
+                </form>
+                <div id="message" style="margin-top:12px; font-weight:bold; text-align: center; font-size: 13px;"></div>
+            </div>
+
+            <div class="table-container card">
+                <h2>Today's Complaints</h2>
+                <div class="table-responsive">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Client</th>
+                                <th>Branch</th>
+                                <th>Complaint</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="5">Loading today's logs...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ നിങ്ങളുടെ Google Apps Script Web App URL
+        const API_URL = "https://script.google.com/macros/s/AKfycbxV-xaBUJyInGYtidJ-BX_Z4JSRIw7xm6mC8j8t6mRlDNzZyR0qc1H-PB_Kxx2inmm8ZQ/exec";
+
+        const branchData = {
+            "State Bank of India": ["Malappuram", "SME Malappuram", "Makkaraparamba", "Angadippuram", "Clt Perithalmanna", "Pattambi Road Perithalmanna", "Karinkallathani", "Elamkulam", "Parappanagadi", "Tanur", "Areekode", "Kooriyad", "Thirurangadi", "Mongam", "Vengara", "Kizhisseri", "Mankada", "Clt Road Manjeri", "Manjeri Town"],
+            "Central Bank of india": ["Malappuram", "Manjeri", "Tirur"],
+            "ESIC": ["Thazhekode", "Malappuram", "Nialambur", "Kavugal"],
+            "Popular Hyudai": ["Thirurkad", "Majeri", "Valancheri", "Tirur"],
+            "Popular Maruti": ["Kottakkal", "Majeri", "Areekode"],
+            "Kairali Ford": ["Panagagara"]
+        };
+
+        function updateBranches() {
+            const clientSelect = document.getElementById("client");
+            const branchSelect = document.getElementById("branch");
+            const selectedClient = clientSelect.value;
+            branchSelect.innerHTML = '<option value="">Select Branch</option>';
+            if (selectedClient && branchData[selectedClient]) {
+                branchData[selectedClient].forEach(function(branch) {
+                    const option = document.createElement("option");
+                    option.value = branch; option.text = branch;
+                    branchSelect.appendChild(option);
+                });
+            } else {
+                branchSelect.innerHTML = '<option value="">First Select Client</option>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadData);
+
+        function loadData() {
+            fetch(`${API_URL}?action=get&_=${new Date().getTime()}`)
+                .then(response => response.json())
+                .then(data => displayData(data))
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.querySelector('#dataTable tbody').innerHTML = '<tr><td colspan="5">Error connecting to database.</td></tr>';
+                });
+        }
+
+        function displayData(todayData) {
+            var tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = '';
+            if(!todayData || todayData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5">No complaints registered today.</td></tr>';
+                return;
+            }
+            var dataToShow = todayData.slice().reverse();
+            dataToShow.forEach(function(row) { 
+                var tr = document.createElement('tr');
+                var dateVal = row['date'] || '';
+                var clientVal = row['client'] || '';
+                var branchVal = row['branch'] || ''; 
+                var complaintVal = row['complaint'] || '';
+                var statusVal = row['status'] || 'Call Waiting';
+
+                // സ്റ്റാറ്റസ് അനുസരിച്ച് ക്ലാസ്സ് സെലക്ട് ചെയ്യുന്ന ഭാഗം
+                var statusClass = 'status-waiting'; 
+                var lowerStatus = statusVal.toLowerCase().trim();
+                
+                if(lowerStatus === 'resolved') {
+                    statusClass = 'status-resolved';
+                } else if(lowerStatus === 'in progress') {
+                    statusClass = 'status-progress';
+                } else if(lowerStatus === 'pending') {
+                    statusClass = 'status-pending';
+                } else if(lowerStatus === 'call waiting') {
+                    statusClass = 'status-waiting';
+                }
+
+                tr.innerHTML = `
+                    <td>${dateVal}</td>
+                    <td><strong>${clientVal}</strong></td>
+                    <td>${branchVal}</td>
+                    <td>${complaintVal}</td>
+                    <td><span class="status-badge ${statusClass}">${statusVal}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function submitForm() {
+            var client = document.getElementById('client').value;
+            var branch = document.getElementById('branch').value;
+            var name = document.getElementById('userName').value;
+            var number = document.getElementById('userNumber').value;
+            var complaint = document.getElementById('complaint').value;
+            var msgDiv = document.getElementById('message');
+
+            if(!client || !branch || !name || !number || !complaint) {
+                msgDiv.style.color = 'red'; msgDiv.innerHTML = 'Please fill all required fields.'; return;
+            }
+
+            msgDiv.style.color = 'blue'; msgDiv.innerHTML = 'Submitting...';
+
+            var url = `${API_URL}?action=add&client=${encodeURIComponent(client)}&branch=${encodeURIComponent(branch)}&name=${encodeURIComponent(name)}&number=${encodeURIComponent(number)}&complaint=${encodeURIComponent(complaint)}&_=${new Date().getTime()}`;
+
+            fetch(url)
+                .then(response => response.json())
+                .then(response => {
+                    if(response.success) {
+                        msgDiv.style.color = 'green'; msgDiv.innerHTML = response.message;
+                        document.getElementById('complaintForm').reset();
+                        document.getElementById('branch').innerHTML = '<option value="">First Select Client</option>';
+                        loadData(); 
+                        setTimeout(function() { msgDiv.innerHTML = ''; }, 3000);
+                    } else {
+                        msgDiv.style.color = 'red'; msgDiv.innerHTML = 'Error: ' + response.message;
+                    }
+                })
+                .catch(error => {
+                    msgDiv.style.color = 'red'; msgDiv.innerHTML = 'Network Error. Please try again.';
+                });
+        }
+    </script>
+</body>
+</html>
